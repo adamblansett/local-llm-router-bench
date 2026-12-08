@@ -1,8 +1,12 @@
 export {
+  calculateBreakEvenVolume,
   estimateRequestCostUsd,
   percentile,
   roundTo,
   validateStructuredJson,
+  type BreakEvenVerdict,
+  type BreakEvenVolumeInput,
+  type BreakEvenVolumeResult,
   type EstimateRequestCostParams,
   type JsonValidationResult,
 } from './metrics.js';
@@ -16,4 +20,9 @@ export {
   type ProviderBenchmarkSummary,
   type ThroughputSummary,
 } from './runner.js';
-export { formatBenchmarkJson, formatBenchmarkMarkdown } from './format.js';
+export {
+  formatBenchmarkCsv,
+  formatBenchmarkJson,
+  formatBenchmarkMarkdown,
+  formatBreakEvenMarkdown,
+} from './format.js';

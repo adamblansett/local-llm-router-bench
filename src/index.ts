@@ -11,4 +11,9 @@ export {
   type OllamaProviderConfigEntry,
   type OpenAiCompatibleProviderConfigEntry,
 } from './config.js';
-export { runCli, type CliIo, type OutputFormat } from './cli.js';
+export {
+  runCli,
+  type BreakEvenOutputFormat,
+  type CliIo,
+  type OutputFormat,
+} from './cli.js';

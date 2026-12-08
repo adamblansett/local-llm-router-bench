@@ -225,5 +225,151 @@ describe('CLI runCli', () => {
     });
     expect(helpCode).toBe(0);
     expect(helpText).toContain('llm-router-bench run --config');
+    expect(helpText).toContain('llm-router-bench breakeven --gpu-hourly');
+  });
+
+  it('supports --format csv on run subcommand', async () => {
+    const fixturePath = path.resolve(process.cwd(), 'fixtures/offline-bench.json');
+    let csvOut = '';
+    let csvErr = '';
+
+    const exitCode = await runCli(['run', '--config', fixturePath, '--format', 'csv'], {
+      stdout: (t) => {
+        csvOut += t;
+      },
+      stderr: (t) => {
+        csvErr += t;
+      },
+    });
+
+    expect(exitCode).toBe(0);
+    expect(csvErr).toBe('');
+    const lines = csvOut.trim().split('\n');
+    expect(lines).toHaveLength(4);
+    expect(lines[0]).toContain('providerId,kind,model,');
+    expect(lines[1]).toContain('local-qwen-7b,local,qwen2.5:7b-instruct,');
+    expect(lines[2]).toContain('local-llama-3b,local,llama3.2:3b,');
+    expect(lines[3]).toContain('hosted-gpt-4o-mini,hosted,gpt-4o-mini,');
+  });
+
+  it('executes breakeven subcommand in json and markdown formats', async () => {
+    let jsonOut = '';
+    let jsonErr = '';
+    const jsonCode = await runCli(
+      [
+        'breakeven',
+        '--gpu-hourly',
+        '0.45',
+        '--rps',
+        '5',
+        '--hosted-per-1k',
+        '0.5',
+        '--utilization',
+        '0.5',
+        '--format',
+        'json',
+      ],
+      {
+        stdout: (t) => {
+          jsonOut += t;
+        },
+        stderr: (t) => {
+          jsonErr += t;
+        },
+      },
+    );
+
+    expect(jsonCode).toBe(0);
+    expect(jsonErr).toBe('');
+    const parsed = JSON.parse(jsonOut) as {
+      monthlyFixedCostUsd: number;
+      localCapacityRequestsPerMonth: number;
+      localEffectiveCostPer1kAtCapacityUsd: number;
+      breakEvenRequestsPerMonth: number | null;
+      projectedMonthlySavingsAtCapacityUsd: number;
+      verdict: string;
+    };
+    expect(parsed).toEqual({
+      monthlyFixedCostUsd: 328.5,
+      localCapacityRequestsPerMonth: 6_570_000,
+      localEffectiveCostPer1kAtCapacityUsd: 0.05,
+      breakEvenRequestsPerMonth: 657_000,
+      projectedMonthlySavingsAtCapacityUsd: 2956.5,
+      verdict: 'local-cheaper-above-breakeven',
+    });
+
+    let mdOut = '';
+    const mdCode = await runCli(
+      [
+        'breakeven',
+        '--gpu-hourly=4.0',
+        '--rps=0.5',
+        '--hosted-per-1k=0.5',
+        '--hours-per-month=720',
+      ],
+      {
+        stdout: (t) => {
+          mdOut += t;
+        },
+        stderr: () => {},
+      },
+    );
+    expect(mdCode).toBe(0);
+    expect(mdOut).toContain('# Local GPU vs. Hosted API Break-Even Analysis');
+    expect(mdOut).toContain('hosted-always-cheaper');
+    expect(mdOut).toContain('n/a (hosted always cheaper)');
+  });
+
+  it('rejects invalid breakeven CLI arguments cleanly', async () => {
+    const cases: Array<{ args: string[]; expectedErr: string }> = [
+      {
+        args: ['breakeven', '--rps', '5', '--hosted-per-1k', '0.5'],
+        expectedErr: 'Missing required --gpu-hourly',
+      },
+      {
+        args: ['breakeven', '--gpu-hourly', 'abc', '--rps', '5', '--hosted-per-1k', '0.5'],
+        expectedErr: 'Invalid numeric value for --gpu-hourly',
+      },
+      {
+        args: [
+          'breakeven',
+          '--gpu-hourly',
+          '0.45',
+          '--rps',
+          '5',
+          '--hosted-per-1k',
+          '0.5',
+          '--format',
+          'csv',
+        ],
+        expectedErr: 'Expected "markdown" or "json"',
+      },
+      {
+        args: [
+          'breakeven',
+          '--gpu-hourly',
+          '0.45',
+          '--rps',
+          '5',
+          '--hosted-per-1k',
+          '0.5',
+          '--utilization',
+          '1.5',
+        ],
+        expectedErr: 'utilizationFactor must be a finite number in (0, 1]',
+      },
+    ];
+
+    for (const testCase of cases) {
+      let errOut = '';
+      const code = await runCli(testCase.args, {
+        stdout: () => {},
+        stderr: (t) => {
+          errOut += t;
+        },
+      });
+      expect(code).toBe(1);
+      expect(errOut).toContain(testCase.expectedErr);
+    }
   });
 });

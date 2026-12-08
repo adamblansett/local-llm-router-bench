@@ -157,3 +157,100 @@ export function estimateRequestCostUsd(params: EstimateRequestCostParams): numbe
 
   return inputCost + outputCost;
 }
+
+/**
+ * Verdict indicating whether local GPU hosting becomes cheaper than hosted APIs
+ * above the break-even request volume, or whether hosted remains cheaper even at
+ * full effective capacity.
+ */
+export type BreakEvenVerdict =
+  | 'local-cheaper-above-breakeven'
+  | 'hosted-always-cheaper';
+
+/**
+ * Input parameters for {@link calculateBreakEvenVolume}.
+ */
+export interface BreakEvenVolumeInput {
+  readonly gpuHourlyCostUsd: number;
+  readonly localThroughputRps: number;
+  readonly hostedCostPer1kUsd: number;
+  readonly utilizationFactor?: number;
+  readonly hoursPerMonth?: number;
+}
+
+/**
+ * Monthly capacity, effective unit cost, break-even volume, and savings analysis
+ * comparing fixed-cost local GPU hosting against pay-per-request hosted APIs.
+ */
+export interface BreakEvenVolumeResult {
+  readonly monthlyFixedCostUsd: number;
+  readonly localCapacityRequestsPerMonth: number;
+  readonly localEffectiveCostPer1kAtCapacityUsd: number;
+  readonly breakEvenRequestsPerMonth: number | null;
+  readonly projectedMonthlySavingsAtCapacityUsd: number;
+  readonly verdict: BreakEvenVerdict;
+}
+
+function assertFiniteMin(
+  value: number,
+  name: string,
+  min: number,
+  inclusive: boolean,
+): void {
+  const valid =
+    Number.isFinite(value) && (inclusive ? value >= min : value > min);
+  if (!valid) {
+    const comparator = inclusive ? '>=' : '>';
+    throw new RangeError(
+      `${name} must be a finite number ${comparator} ${String(min)} (received ${String(value)})`,
+    );
+  }
+}
+
+/**
+ * Compute monthly fixed GPU cost, effective local capacity, break-even request
+ * volume, and projected monthly savings at capacity compared to hosted pricing.
+ */
+export function calculateBreakEvenVolume(
+  input: BreakEvenVolumeInput,
+): BreakEvenVolumeResult {
+  const utilizationFactor = input.utilizationFactor ?? 1;
+  const hoursPerMonth = input.hoursPerMonth ?? 730;
+
+  assertFiniteMin(input.gpuHourlyCostUsd, 'gpuHourlyCostUsd', 0, true);
+  assertFiniteMin(input.localThroughputRps, 'localThroughputRps', 0, false);
+  assertFiniteMin(input.hostedCostPer1kUsd, 'hostedCostPer1kUsd', 0, true);
+  assertFiniteMin(hoursPerMonth, 'hoursPerMonth', 0, false);
+  if (!Number.isFinite(utilizationFactor) || utilizationFactor <= 0 || utilizationFactor > 1) {
+    throw new RangeError(
+      `utilizationFactor must be a finite number in (0, 1] (received ${String(utilizationFactor)})`,
+    );
+  }
+
+  const monthlyFixedCostRaw = input.gpuHourlyCostUsd * hoursPerMonth;
+  const localCapacityRaw =
+    input.localThroughputRps * 3600 * hoursPerMonth * utilizationFactor;
+  const localEffectiveCostPer1kRaw =
+    (monthlyFixedCostRaw / localCapacityRaw) * 1000;
+  const hostedCostAtCapacityRaw =
+    (localCapacityRaw / 1000) * input.hostedCostPer1kUsd;
+  const projectedSavingsRaw = hostedCostAtCapacityRaw - monthlyFixedCostRaw;
+
+  const isHostedAlwaysCheaper =
+    roundTo(localEffectiveCostPer1kRaw, 8) >= roundTo(input.hostedCostPer1kUsd, 8);
+
+  const breakEvenRequestsPerMonth = isHostedAlwaysCheaper
+    ? null
+    : Math.ceil(roundTo((monthlyFixedCostRaw / input.hostedCostPer1kUsd) * 1000, 6));
+
+  return {
+    monthlyFixedCostUsd: roundTo(monthlyFixedCostRaw, 4),
+    localCapacityRequestsPerMonth: Math.floor(roundTo(localCapacityRaw, 6)),
+    localEffectiveCostPer1kAtCapacityUsd: roundTo(localEffectiveCostPer1kRaw, 4),
+    breakEvenRequestsPerMonth,
+    projectedMonthlySavingsAtCapacityUsd: roundTo(projectedSavingsRaw, 4),
+    verdict: isHostedAlwaysCheaper
+      ? 'hosted-always-cheaper'
+      : 'local-cheaper-above-breakeven',
+  };
+}
