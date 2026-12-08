@@ -1,0 +1,65 @@
+{
+  "requiredKeys": ["summary", "confidence", "tags"],
+  "jsonMode": true,
+  "prompts": [
+    {
+      "id": "ticket-triage-1",
+      "prompt": "Classify support ticket: API returns 503 after deploy and queue backlog is growing."
+    },
+    {
+      "id": "ticket-triage-2",
+      "prompt": "Classify support ticket: Customer asks how to export monthly invoice CSV."
+    },
+    {
+      "id": "ticket-triage-3",
+      "prompt": "Classify support ticket: Webhook signature mismatch on staging environment."
+    },
+    {
+      "id": "ticket-triage-4",
+      "prompt": "Classify support ticket: SSO SAML assertion expired due to clock skew."
+    },
+    {
+      "id": "ticket-triage-5",
+      "prompt": "Classify support ticket: Read replica lag spikes during nightly analytics job."
+    }
+  ],
+  "providers": [
+    {
+      "kind": "mock",
+      "id": "local-qwen-7b",
+      "providerKind": "local",
+      "model": "qwen2.5:7b-instruct",
+      "latenciesMs": [145, 160, 152, 190, 155],
+      "tokensPerSec": 62,
+      "jsonValidityRate": 1,
+      "pricing": {
+        "hourlyHardwareCostUsd": 0.45
+      }
+    },
+    {
+      "kind": "mock",
+      "id": "local-llama-3b",
+      "providerKind": "local",
+      "model": "llama3.2:3b",
+      "latenciesMs": [88, 94, 91, 102, 95],
+      "tokensPerSec": 98,
+      "jsonValidityRate": 0.8,
+      "pricing": {
+        "hourlyHardwareCostUsd": 0.25
+      }
+    },
+    {
+      "kind": "mock",
+      "id": "hosted-gpt-4o-mini",
+      "providerKind": "hosted",
+      "model": "gpt-4o-mini",
+      "latenciesMs": [210, 225, 240, 215, 230],
+      "tokensPerSec": 85,
+      "jsonValidityRate": 1,
+      "pricing": {
+        "inputCostPer1MTokensUsd": 0.15,
+        "outputCostPer1MTokensUsd": 0.6
+      }
+    }
+  ]
+}
