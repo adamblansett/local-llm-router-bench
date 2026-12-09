@@ -7,7 +7,7 @@
   "author": "Adam Blansett",
   "repository": {
     "type": "git",
-    "url": "https://github.com/adamblansett/local-llm-router-bench.git"
+    "url": "git+https://github.com/adamblansett/local-llm-router-bench.git"
   },
   "homepage": "https://github.com/adamblansett/local-llm-router-bench#readme",
   "bugs": {
@@ -18,7 +18,7 @@
   },
   "sideEffects": false,
   "bin": {
-    "llm-router-bench": "./dist/cli.js"
+    "llm-router-bench": "dist/cli.js"
   },
   "exports": {
     ".": {
