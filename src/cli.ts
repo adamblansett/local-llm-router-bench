@@ -31,7 +31,7 @@ export interface CliIo {
 export type OutputFormat = 'markdown' | 'json' | 'csv';
 export type BreakEvenOutputFormat = 'markdown' | 'json';
 
-const HELP_TEXT = `llm-router-bench v0.1.0
+const HELP_TEXT = `llm-router-bench v0.2.0
 
 Usage:
   llm-router-bench run --config <bench.json> [--format markdown|json|csv]
@@ -311,7 +311,7 @@ export async function runCli(
   }
 
   if (parsed.command === 'version') {
-    io.stdout('0.1.0\n');
+    io.stdout('0.2.0\n');
     return 0;
   }
 

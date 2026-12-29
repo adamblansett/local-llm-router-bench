@@ -1,6 +1,6 @@
 {
   "name": "@adamblansett/local-llm-router-bench",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Zero-dependency local vs. hosted LLM benchmarking and policy-driven routing library & CLI (latency percentiles, throughput, structured-JSON adherence, cost per 1k requests, and local-with-hosted fallback).",
   "type": "module",
   "license": "MIT",
