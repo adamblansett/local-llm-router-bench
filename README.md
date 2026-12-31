@@ -8,6 +8,9 @@ Zero-dependency TypeScript library and CLI (`llm-router-bench`) for benchmarking
 - **Policy-driven Router** — `cost-first`, `latency-first`, and `local-with-hosted-fallback` (tries local first and transparently falls back to hosted if local fails, exceeds `maxLatencyMs`, or emits invalid structured JSON).
 - **Offline-ready** — ships with `MockBenchmarkProvider` and `fixtures/offline-bench.json` for deterministic CI and local dry runs.
 
+> **Important Benchmark Disclaimer (Validate Routing Policies in Staging):**
+> `local-llm-router-bench` is a benchmarking and routing-policy library provided **"as is"**, without warranty of any kind, under the MIT License. Latency, throughput, cost, and JSON-adherence figures are engineering estimates; validate routing and fallback policies on your own workloads in staging before production deployment.
+
 ## 60-Second Quickstart
 
 ```bash
