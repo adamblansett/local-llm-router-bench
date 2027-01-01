@@ -10,6 +10,8 @@ Zero-dependency TypeScript library and CLI (`llm-router-bench`) for benchmarking
 
 > **Important Benchmark Disclaimer (Validate Routing Policies in Staging):**
 > `local-llm-router-bench` is a benchmarking and routing-policy library provided **"as is"**, without warranty of any kind, under the MIT License. Latency, throughput, cost, and JSON-adherence figures are engineering estimates; validate routing and fallback policies on your own workloads in staging before production deployment.
+> **AI & Automated Output Notice:** AI models and automated tools can make mistakes—outputs may be inaccurate, incomplete, outdated, or hallucinated and do not constitute financial, investment, accounting, tax, legal, or other professional advice. Always verify results independently with a qualified professional before acting or relying on them.
+> **No Liability (Use at Your Own Risk):** Neither the author nor any contributors shall be held liable for any direct, indirect, incidental, consequential, financial, or other damages, losses, penalties, or decisions arising from the use of or reliance on this software or its outputs.
 
 ## 60-Second Quickstart
 
